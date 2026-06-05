@@ -5,14 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Sokoban Block Puzzle</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap');
+
         :root {
-            --bg-outer: #0f1218;
-            --bg-floor: #384d70;
-            --color-wall: #75a3e3;
-            --color-box: #75a3e3;
-            --color-player: #62b058;
-            --color-target-red: #d34040;
-            --color-target-blue: #243654;
+            --bg-outer: #0a0c10;
+            --bg-floor: #1d2636;
+            --color-wall: #4c6b9c;
             --animation-speed: 0.15s;
             
             /* Dynamische Radien für die perfekte visuelle Symmetrie */
@@ -30,7 +28,7 @@
             align-items: center;
             height: 100vh;
             overflow: hidden;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Outfit', sans-serif;
             color: white;
             user-select: none;
             touch-action: none;
@@ -54,9 +52,9 @@
             overflow: hidden;
             position: relative;
             cursor: grab;
-            background-color: #1a222d;
-            box-shadow: inset 0 6px 24px rgba(0, 0, 0, 0.7);
-            border: 2px solid #2d394a;
+            background-color: #121822;
+            box-shadow: inset 0 6px 24px rgba(0, 0, 0, 0.8);
+            border: 2px solid #243044;
         }
 
         #game-container:active {
@@ -69,6 +67,7 @@
             background-color: var(--bg-floor);
             border-radius: var(--dynamic-radius);
             transform-origin: 0 0; /* Wichtig für präzise Skalierung beim Zoomen */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
         .tile, .entity {
@@ -80,23 +79,115 @@
         }
 
         .entity {
-            transition: transform var(--animation-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform var(--animation-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease, width var(--animation-speed), height var(--animation-speed);
         }
 
-        /* Tiefen & Farben der Spielelemente */
-        .target { z-index: 1; opacity: 0.8; }
+        /* Physical entities styles */
         .wall { background-color: var(--color-wall); z-index: 10; }
-        .box { background-color: var(--color-box); z-index: 20; }
-        .player { background-color: var(--color-player); z-index: 30; }
-
-        /* Zielmarkierungen */
-        .target.red { 
-            border: var(--dynamic-border) dashed var(--color-target-red); 
-            border-radius: var(--dynamic-radius); 
+        
+        .baba { 
+            background-color: #ffffff; 
+            border: 3px solid #e2e8f0;
+            z-index: 30; 
+            border-radius: 40% 40% 35% 35%;
         }
-        .target.blue { 
-            border: var(--dynamic-border) dashed var(--color-target-blue); 
-            border-radius: var(--dynamic-radius); 
+
+        .keke { 
+            background-color: #ff4d4d; 
+            border: 3px solid #cc2929;
+            z-index: 30; 
+            border-radius: 50%;
+        }
+
+        .rock { 
+            background-color: #8d6e63; 
+            border: 3px solid #5d4037;
+            z-index: 20; 
+            border-radius: 30%;
+        }
+
+        .flag { 
+            color: #ffd166;
+            z-index: 15; 
+        }
+        .flag-inner {
+            font-size: calc(var(--tile-size) * 0.6);
+            animation: flag-wave 2s ease-in-out infinite alternate;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .water { 
+            background-color: #0077b6; 
+            z-index: 5;
+            border-radius: 4px;
+            opacity: 0.85;
+            animation: water-pulse 2s ease-in-out infinite alternate;
+        }
+
+        .lava { 
+            background-color: #d62828; 
+            z-index: 5;
+            border-radius: 6px;
+            border: 2px solid #f77f00;
+            animation: lava-glow 1.5s ease-in-out infinite alternate;
+        }
+
+        /* Text Blocks Styling */
+        .text-block {
+            background-color: #0c0f16 !important;
+            border: 2px solid currentColor;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 0 8px rgba(255,255,255,0.05);
+            font-weight: 800;
+            text-transform: uppercase;
+            box-sizing: border-box;
+            letter-spacing: 0.5px;
+            z-index: 25;
+        }
+        .text-block span {
+            font-size: calc(var(--tile-size) * 0.24);
+            text-shadow: 0 0 6px currentColor;
+            white-space: nowrap;
+        }
+
+        /* Text block color mappings */
+        .text-baba { color: #ff8fa3; }
+        .text-keke { color: #ff758f; }
+        .text-wall { color: #75a3e3; }
+        .text-rock { color: #b5835a; }
+        .text-flag { color: #ffd166; }
+        .text-water { color: #4ea8de; }
+        .text-lava { color: #ff5a00; }
+
+        .text-is { color: #ffffff; }
+
+        .text-you { color: #ff4d6d; }
+        .text-win { color: #ffd166; }
+        .text-stop { color: #2ec4b6; }
+        .text-push { color: #ffbe0b; }
+        .text-sink { color: #3a86c8; }
+        .text-defeat { color: #d62828; }
+        .text-kill { color: #d62828; }
+        .text-hot { color: #e76f51; }
+        .text-melt { color: #f4a261; }
+        .text-open { color: #a8dadc; }
+        .text-shut { color: #457b9d; }
+
+        @keyframes flag-wave {
+            0% { transform: skewX(-5deg) rotate(-3deg); }
+            100% { transform: skewX(5deg) rotate(3deg); }
+        }
+
+        @keyframes water-pulse {
+            0% { opacity: 0.75; transform: scale(0.97); }
+            100% { opacity: 0.95; transform: scale(1.0); }
+        }
+
+        @keyframes lava-glow {
+            0% { box-shadow: inset 0 0 4px #ffb703, 0 0 4px #d62828; }
+            100% { box-shadow: inset 0 0 12px #ffb703, 0 0 10px #ffb703; }
         }
 
         /* Animierte Kulleraugen */
@@ -106,12 +197,12 @@
             height: 25%;
             display: flex;
             justify-content: space-between;
-            top: 35%;
+            top: 30%;
             transition: transform 0.15s ease-out;
         }
         
         .eye {
-            width: 30%;
+            width: 28%;
             aspect-ratio: 1;
             background-color: #0d1624;
             border-radius: 50%;
@@ -119,8 +210,8 @@
             transform-origin: center;
         }
         
-        .box .eye {
-            background-color: #1a273b;
+        .keke .eye {
+            background-color: #ffffff;
         }
 
         @keyframes blink {
@@ -146,19 +237,20 @@
             justify-content: space-between;
             width: 95vw;
             max-width: 1000px;
-            background: rgba(20, 26, 38, 0.9);
+            background: rgba(20, 26, 38, 0.95);
             padding: 10px 20px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
             margin-bottom: 12px;
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-sizing: border-box;
         }
 
         .level-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--color-wall);
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffd166;
+            text-shadow: 0 0 10px rgba(255, 209, 102, 0.2);
         }
 
         .nav-controls {
@@ -167,18 +259,19 @@
         }
 
         select {
-            background-color: #384d70;
+            background-color: #1a222d;
             color: white;
-            border: 1px solid #4a6b9c;
+            border: 1px solid #2d394a;
             padding: 6px 12px;
             border-radius: 6px;
             font-weight: bold;
             cursor: pointer;
             outline: none;
+            font-family: 'Outfit', sans-serif;
         }
 
         button {
-            background-color: #4a6b9c;
+            background-color: #3a86c8;
             color: white;
             border: none;
             padding: 8px 16px;
@@ -186,57 +279,339 @@
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 3px 0 #2a3a54;
-            transition: transform 0.1s, box-shadow 0.1s;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: 0 3px 0 #1e4b75;
+            transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #4ea8de;
         }
 
         button:active {
             transform: translateY(3px);
-            box-shadow: 0 0 0 #2a3a54;
+            box-shadow: 0 0 0 #1e4b75;
+        }
+
+        button.undo-btn {
+            background-color: #f77f00;
+            box-shadow: 0 3px 0 #9e5200;
+        }
+        button.undo-btn:hover {
+            background-color: #fc9d34;
+        }
+        button.undo-btn:active {
+            box-shadow: 0 0 0 #9e5200;
         }
 
         /* Gewinn-Overlay */
         #overlay {
             position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 18, 24, 0.9); display: flex; flex-direction: column;
+            background: rgba(10, 12, 16, 0.92); display: flex; flex-direction: column;
             justify-content: center; align-items: center; z-index: 100;
             opacity: 0; pointer-events: none; transition: opacity 0.3s;
             text-align: center;
         }
         #overlay.visible { opacity: 1; pointer-events: auto; }
-        #overlay h1 { color: var(--color-player); font-size: 36px; margin-bottom: 5px; text-shadow: 0 4px 8px rgba(0,0,0,0.5); }
+        #overlay h1 { color: #ffd166; font-size: 42px; margin-bottom: 5px; text-shadow: 0 0 20px rgba(255, 209, 102, 0.4); }
         #overlay p { font-size: 18px; color: #8fa6c9; margin-bottom: 20px; }
 
-        .hint { margin-top: 10px; color: #8fa6c9; font-size: 13px; text-align: center; }
+        .hint { margin-top: 10px; color: #5c6f8a; font-size: 13px; text-align: center; }
+        
+        @keyframes pulse {
+            0% { transform: translateX(-50%) scale(1.0); }
+            50% { transform: translateX(-50%) scale(1.03); box-shadow: 0 4px 15px rgba(214, 40, 40, 0.7); }
+            100% { transform: translateX(-50%) scale(1.0); }
+        }
+
+        /* Editor-Panel & Layout-Styling */
+        #main-layout {
+            display: flex;
+            gap: 20px;
+            width: 95vw;
+            max-width: 1000px;
+            justify-content: center;
+            align-items: stretch;
+            transition: max-width 0.3s ease;
+        }
+        #main-layout.editor-active {
+            max-width: 1400px;
+        }
+
+        #editor-panel {
+            flex: 1;
+            min-width: 330px;
+            max-width: 420px;
+            background: rgba(20, 26, 38, 0.95);
+            border: 2px solid #243044;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 15px;
+            box-sizing: border-box;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            height: 60vh;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 2px solid #3a86c8;
+        }
+
+        #editor-panel.visible {
+            display: flex;
+        }
+
+        .editor-section {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .editor-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .editor-section h3 {
+            margin: 0 0 4px 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #ffd166;
+        }
+        .editor-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .editor-label {
+            font-size: 13px;
+            color: #8fa6c9;
+            min-width: 60px;
+        }
+        .editor-input {
+            background-color: #121822;
+            border: 1px solid #2d394a;
+            color: white;
+            padding: 6px;
+            border-radius: 4px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            width: 100%;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .editor-input:focus {
+            border-color: #3a86c8;
+        }
+        .editor-grid-size {
+            width: 60px;
+            text-align: center;
+        }
+        
+        .palette-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+            gap: 6px;
+        }
+        .palette-btn {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            border: 1px solid #2d394a;
+            background-color: #121822;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            padding: 0;
+            box-shadow: none;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.1s;
+        }
+        .palette-btn:hover {
+            border-color: #4ea8de;
+            transform: scale(1.05);
+        }
+        .palette-btn.active {
+            border-color: #ffd166;
+            background-color: #1a273b;
+            box-shadow: 0 0 8px rgba(255, 209, 102, 0.4);
+        }
+
+        .palette-btn.physical {
+            border-width: 2px;
+        }
+        .palette-btn.text-noun, .palette-btn.text-verb, .palette-btn.text-prop {
+            border: 1px solid currentColor;
+            background-color: #0c0f16;
+        }
+        .palette-btn span {
+            font-size: 8px;
+            text-transform: uppercase;
+            text-shadow: 0 0 4px currentColor;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 90%;
+            text-align: center;
+            pointer-events: none;
+        }
+        .palette-btn .eyes {
+            pointer-events: none;
+        }
+        
+        .io-textarea {
+            width: 100%;
+            height: 60px;
+            resize: none;
+            background-color: #121822;
+            border: 1px solid #2d394a;
+            color: #8fa6c9;
+            font-family: monospace;
+            font-size: 10px;
+            padding: 6px;
+            border-radius: 4px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .io-textarea:focus {
+            border-color: #3a86c8;
+            color: white;
+        }
     </style>
 </head>
 <body>
 
     <!-- Header & Navigation -->
     <div id="header-panel">
-        <div class="level-title" id="current-level-name">Level 1: Aufwärmen</div>
+        <div class="level-title" id="current-level-name">Level 1: Hallo Welt</div>
         <div class="nav-controls">
             <select id="level-select" onchange="changeLevel(this.value)">
                 <!-- Wird dynamisch mit JS befüllt -->
             </select>
+            <button class="undo-btn" onclick="undo()">Rückgängig (U)</button>
             <button onclick="initLevel()">Neustart</button>
             <button onclick="resetCamera()">Fokus</button>
+            <button id="editor-toggle-btn" onclick="toggleEditor()" style="background-color: #ffd166; color: #121822; box-shadow: 0 3px 0 #b29247;">Editor</button>
         </div>
     </div>
 
-    <!-- Haupt-Spielfeld -->
-    <div id="game-wrapper">
-        <div id="game-container">
-            <div id="game-board"></div>
-            <div id="overlay">
-                <h1>Hervorragend!</h1>
-                <p>Level erfolgreich absolviert.</p>
-                <button onclick="nextLevel()">Nächstes Level</button>
+    <!-- Haupt-Spielfeld & Editor Layout -->
+    <div id="main-layout">
+        <div id="game-wrapper" style="flex: 2; display: flex; flex-direction: column; align-items: center; min-width: 300px;">
+            <div id="game-container">
+                <div id="game-board"></div>
+                
+                <div id="stuck-warning" style="display: none; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(214, 40, 40, 0.95); color: white; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 50; animation: pulse 1.5s infinite; border: 1px solid #ff4d4d; white-space: nowrap; pointer-events: none;">
+                    Kein YOU übrig! Drücke 'U' oder 'Rückgängig'.
+                </div>
+
+                <div id="overlay">
+                    <h1>HERVORRAGEND!</h1>
+                    <p>Regeln erfolgreich gemeistert.</p>
+                    <button onclick="nextLevel()">Nächstes Level</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editor Panel -->
+        <div id="editor-panel">
+            <!-- Modus & Testen -->
+            <div class="editor-section">
+                <h3>Editor-Modus</h3>
+                <div class="editor-row">
+                    <button id="editor-mode-btn" class="active" onclick="setEditorMode(true)" style="flex:1;">Bearbeiten</button>
+                    <button id="editor-test-btn" onclick="setEditorMode(false)" style="flex:1; background-color: #2ec4b6; box-shadow: 0 3px 0 #1e847a;">Testen</button>
+                </div>
+            </div>
+            
+            <!-- Level-Eigenschaften -->
+            <div class="editor-section">
+                <h3>Level-Details</h3>
+                <div class="editor-row">
+                    <span class="editor-label">Name:</span>
+                    <input type="text" id="editor-level-name" class="editor-input" value="Custom Level" oninput="updateLevelMetadata()">
+                </div>
+                <div class="editor-row">
+                    <span class="editor-label">Größe:</span>
+                    <input type="number" id="editor-cols" class="editor-input editor-grid-size" value="11" min="5" max="30">
+                    <span style="color: #8fa6c9;">x</span>
+                    <input type="number" id="editor-rows" class="editor-input editor-grid-size" value="8" min="5" max="30">
+                    <button onclick="resizeEditorGrid()" style="padding: 6px 10px; font-size: 12px; box-shadow: 0 2px 0 #1e4b75; height: 30px;">Anwenden</button>
+                </div>
+            </div>
+            
+            <!-- Palette -->
+            <div class="editor-section">
+                <h3>Objekte</h3>
+                <div class="palette-group">
+                    <button id="pal-baba" class="palette-btn physical baba active" onclick="selectPalette('baba')" title="Baba" style="background-color:#fff; border-radius:40% 40% 35% 35%; border:2px solid #e2e8f0; position:relative; overflow:hidden;">
+                        <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                    </button>
+                    <button id="pal-keke" class="palette-btn physical keke" onclick="selectPalette('keke')" title="Keke" style="background-color:#ff4d4d; border-radius:50%; border:2px solid #cc2929; position:relative; overflow:hidden;">
+                        <div class="eyes" style="top:25%;"><div class="eye" style="background:#fff;"></div><div class="eye" style="background:#fff;"></div></div>
+                    </button>
+                    <button id="pal-wall" class="palette-btn physical wall" onclick="selectPalette('wall')" title="Wall" style="background-color:#4c6b9c; border-radius:4px;"></button>
+                    <button id="pal-rock" class="palette-btn physical rock" onclick="selectPalette('rock')" title="Rock" style="background-color:#8d6e63; border-radius:30%; border:1px solid #5d4037;"></button>
+                    <button id="pal-flag" class="palette-btn physical flag" onclick="selectPalette('flag')" title="Flag" style="color:#ffd166; font-size:16px;">🚩</button>
+                    <button id="pal-water" class="palette-btn physical water" onclick="selectPalette('water')" title="Water" style="background-color:#0077b6; border-radius:4px;"></button>
+                    <button id="pal-lava" class="palette-btn physical lava" onclick="selectPalette('lava')" title="Lava" style="background-color:#d62828; border:1px solid #f77f00; border-radius:4px;"></button>
+                </div>
+                
+                <h3 style="margin-top: 8px;">Text (Nomen)</h3>
+                <div class="palette-group">
+                    <button id="pal-text_baba" class="palette-btn text-noun text-baba" onclick="selectPalette('text_baba')"><span>BABA</span></button>
+                    <button id="pal-text_keke" class="palette-btn text-noun text-keke" onclick="selectPalette('text_keke')"><span>KEKE</span></button>
+                    <button id="pal-text_wall" class="palette-btn text-noun text-wall" onclick="selectPalette('text_wall')"><span>WALL</span></button>
+                    <button id="pal-text_rock" class="palette-btn text-noun text-rock" onclick="selectPalette('text_rock')"><span>ROCK</span></button>
+                    <button id="pal-text_flag" class="palette-btn text-noun text-flag" onclick="selectPalette('text_flag')"><span>FLAG</span></button>
+                    <button id="pal-text_water" class="palette-btn text-noun text-water" onclick="selectPalette('text_water')"><span>WATER</span></button>
+                    <button id="pal-text_lava" class="palette-btn text-noun text-lava" onclick="selectPalette('text_lava')"><span>LAVA</span></button>
+                </div>
+                
+                <h3 style="margin-top: 8px;">Text (Verben & Eigenschaften)</h3>
+                <div class="palette-group">
+                    <button id="pal-text_is" class="palette-btn text-verb text-is" onclick="selectPalette('text_is')"><span>IS</span></button>
+                    <button id="pal-text_you" class="palette-btn text-prop text-you" onclick="selectPalette('text_you')"><span>YOU</span></button>
+                    <button id="pal-text_win" class="palette-btn text-prop text-win" onclick="selectPalette('text_win')"><span>WIN</span></button>
+                    <button id="pal-text_stop" class="palette-btn text-prop text-stop" onclick="selectPalette('text_stop')"><span>STOP</span></button>
+                    <button id="pal-text_push" class="palette-btn text-prop text-push" onclick="selectPalette('text_push')"><span>PUSH</span></button>
+                    <button id="pal-text_sink" class="palette-btn text-prop text-sink" onclick="selectPalette('text_sink')"><span>SINK</span></button>
+                    <button id="pal-text_defeat" class="palette-btn text-prop text-defeat" onclick="selectPalette('text_defeat')"><span>DEFEAT</span></button>
+                    <button id="pal-text_hot" class="palette-btn text-prop text-hot" onclick="selectPalette('text_hot')"><span>HOT</span></button>
+                    <button id="pal-text_melt" class="palette-btn text-prop text-melt" onclick="selectPalette('text_melt')"><span>MELT</span></button>
+                    <button id="pal-text_open" class="palette-btn text-prop text-open" onclick="selectPalette('text_open')"><span>OPEN</span></button>
+                    <button id="pal-text_shut" class="palette-btn text-prop text-shut" onclick="selectPalette('text_shut')"><span>SHUT</span></button>
+                </div>
+
+                <h3 style="margin-top: 8px;">Werkzeuge</h3>
+                <div class="palette-group">
+                    <button id="pal-eraser" class="palette-btn tool-eraser" onclick="selectPalette('eraser')" title="Löschen" style="color:#d62828; font-size:16px;">❌</button>
+                </div>
+            </div>
+            
+            <!-- Speichern / Laden -->
+            <div class="editor-section">
+                <h3>JSON Speichern / Laden</h3>
+                <div class="editor-row">
+                    <button onclick="exportToClipboard()" style="flex:1; padding: 6px 2px; font-size: 11px; box-shadow: 0 2px 0 #1e4b75;">In Clipboard kopieren</button>
+                    <button onclick="importFromClipboard()" style="flex:1; padding: 6px 2px; font-size: 11px; box-shadow: 0 2px 0 #1e4b75;">Aus Clipboard laden</button>
+                </div>
+                <div class="editor-row">
+                    <button onclick="exportToFile()" style="flex:1; padding: 6px 2px; font-size: 11px; box-shadow: 0 2px 0 #1e4b75;">Als Datei speichern</button>
+                    <button onclick="triggerFileInput()" style="flex:1; padding: 6px 2px; font-size: 11px; box-shadow: 0 2px 0 #1e4b75;">Datei laden</button>
+                    <input type="file" id="editor-file-input" style="display:none;" onchange="importFromFile(event)">
+                </div>
+                <textarea id="editor-json-area" class="io-textarea" placeholder="JSON-Code hier einfügen und 'JSON anwenden' klicken..."></textarea>
+                <button onclick="importFromTextArea()" style="padding: 6px 12px; font-size: 12px; box-shadow: 0 2px 0 #1e4b75; width: 100%;">JSON anwenden</button>
             </div>
         </div>
     </div>
 
-    <div class="hint">Tastatur (WASD / Pfeiltasten) | Mausrad zum Zoomen | Ziehen zum Verschieben</div>
+    <div class="hint">Steuerung: WASD / Pfeiltasten | Rückgängig: U / Backspace | Zoom: Mausrad | Ziehen zum Verschieben</div>
 
 <script src="game.js"></script>
 </body>
